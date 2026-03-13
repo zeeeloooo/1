@@ -51,7 +51,7 @@ MIT License - 自由使用和修改
 
 ## 👨‍💻 作者
 
-[你的 GitHub 用户名]
+zeeeloooo
 
 ---
 
