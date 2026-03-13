@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍔 汉堡层层叠动画</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .burger-container {
+            position: relative;
+            width: 280px;
+            height: 300px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .burger-layer {
+            width: 220px;
+            position: absolute;
+            opacity: 0;
+            transform: translateY(-100px) rotate(-10deg);
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .burger-layer.show {
+            opacity: 1;
+            transform: translateY(0) rotate(0deg);
+        }
+
+        /* 底层面包 */
+        .bun-bottom {
+            height: 45px;
+            background: linear-gradient(to bottom, #e8b84a 0%, #d4a434 100%);
+            border-radius: 0 0 110px 110px;
+            bottom: 0;
+            box-shadow: inset 0 -5px 15px rgba(0,0,0,0.1);
+        }
+
+        .bun-bottom::after {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 8px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+
+        /* 生菜 */
+        .lettuce {
+            height: 25px;
+            bottom: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .lettuce::before {
+            content: '';
+            width: 240px;
+            height: 30px;
+            background: #4CAF50;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .lettuce::after {
+            content: '';
+            position: absolute;
+            width: 220px;
+            height: 25px;
+            background: linear-gradient(to right,
+                #4CAF50 0%, #45a049 20%, #4CAF50 40%,
+                #45a049 60%, #4CAF50 80%, #45a049 100%);
+            clip-path: polygon(0% 100%, 5% 60%, 10% 100%, 15% 50%, 20% 100%, 25% 40%, 30% 100%, 35% 60%, 40% 100%, 45% 30%, 50% 100%, 55% 50%, 60% 100%, 65% 60%, 70% 100%, 75% 40%, 80% 100%, 85% 50%, 90% 100%, 95% 60%, 100% 100%);
+        }
+
+        /* 芝士 */
+        .cheese {
+            height: 20px;
+            bottom: 60px;
+            background: linear-gradient(to bottom, #ffc107 0%, #ffb300 100%);
+            clip-path: polygon(0 0, 100% 0, 100% 60%, 90% 100%, 80% 60%, 70% 100%, 60% 60%, 50% 100%, 40% 60%, 30% 100%, 20% 60%, 10% 100%, 0 60%);
+        }
+
+        /* 肉饼 */
+        .patty {
+            height: 35px;
+            bottom: 75px;
+            background: linear-gradient(to bottom, #5d4037 0%, #4e342e 50%, #3e2723 100%);
+            border-radius: 10px;
+            box-shadow: inset 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .patty::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 3px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 50%;
+            top: 10px;
+            left: 30px;
+            box-shadow: 60px 20px 0 rgba(0,0,0,0.15),
+                        40px -10px 0 rgba(0,0,0,0.1),
+                        90px 5px 0 rgba(0,0,0,0.12);
+        }
+
+        /* 番茄 */
+        .tomato {
+            height: 18px;
+            bottom: 105px;
+            background: linear-gradient(to bottom, #f44336 0%, #d32f2f 100%);
+            border-radius: 10px;
+        }
+
+        .tomato::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3) 0%, transparent 50%);
+        }
+
+        /* 酸黄瓜 */
+        .pickle {
+            height: 15px;
+            bottom: 120px;
+            background: linear-gradient(to bottom, #8bc34a 0%, #689f38 100%);
+            border-radius: 8px;
+            width: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .pickle::before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(139, 195, 74, 0.5);
+            border-radius: 50%;
+            top: 3px;
+            left: 20px;
+            box-shadow: 40px 0 0 rgba(139, 195, 74, 0.5),
+                        80px 0 0 rgba(139, 195, 74, 0.5),
+                        120px 0 0 rgba(139, 195, 74, 0.5);
+        }
+
+        /* 顶层面包 */
+        .bun-top {
+            height: 55px;
+            bottom: 130px;
+            background: linear-gradient(to bottom, #f4c963 0%, #e8b84a 50%, #d4a434 100%);
+            border-radius: 110px 110px 10px 10px;
+            box-shadow: inset 0 5px 15px rgba(255,255,255,0.3),
+                        inset 0 -5px 10px rgba(0,0,0,0.1);
+        }
+
+        .bun-top::before {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 8px;
+            background: #d4a434;
+            border-radius: 50%;
+            top: 12px;
+            left: 30px;
+            box-shadow:
+                50px 5px 0 #d4a434,
+                100px 0px 0 #d4a434,
+                150px 3px 0 #d4a434,
+                75px -3px 0 #d4a434,
+                125px -5px 0 #d4a434;
+        }
+
+        /* 控制按钮 */
+        .controls {
+            margin-top: 3rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-play:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-reset {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        /* 装饰性背景元素 */
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .bg-circle:nth-child(1) {
+            width: 100px;
+            height: 100px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .bg-circle:nth-child(2) {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .bg-circle:nth-child(3) {
+            width: 80px;
+            height: 80px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            .burger-container { transform: scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-circle"></div>
+    <div class="bg-circle"></div>
+    <div class="bg-circle"></div>
+
+    <h1>🍔 汉堡层层叠</h1>
+
+    <div class="burger-container">
+        <div class="burger-layer bun-bottom" data-delay="0"></div>
+        <div class="burger-layer lettuce" data-delay="200"></div>
+        <div class="burger-layer cheese" data-delay="400"></div>
+        <div class="burger-layer patty" data-delay="600"></div>
+        <div class="burger-layer tomato" data-delay="800"></div>
+        <div class="burger-layer pickle" data-delay="1000"></div>
+        <div class="burger-layer bun-top" data-delay="1200"></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-play" id="playBtn">▶ 开始制作</button>
+        <button class="btn-reset" id="resetBtn">↺ 重新开始</button>
+    </div>
+
+    <script>
+        const layers = document.querySelectorAll('.burger-layer');
+        const playBtn = document.getElementById('playBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        let isPlaying = false;
+        let animationTimeouts = [];
+
+        function showLayer(layer) {
+            const delay = parseInt(layer.dataset.delay);
+            const timeout = setTimeout(() => {
+                layer.classList.add('show');
+            }, delay);
+            animationTimeouts.push(timeout);
+        }
+
+        function playAnimation() {
+            if (isPlaying) return;
+            isPlaying = true;
+            playBtn.disabled = true;
+            playBtn.textContent = '🍔 制作中...';
+
+            layers.forEach(layer => {
+                showLayer(layer);
+            });
+
+            // 重置按钮状态
+            const totalDelay = 1200 + 600; // 最大延迟 + 动画时间
+            const resetTimeout = setTimeout(() => {
+                isPlaying = false;
+                playBtn.disabled = false;
+                playBtn.textContent = '▶ 再次制作';
+            }, totalDelay);
+            animationTimeouts.push(resetTimeout);
+        }
+
+        function resetAnimation() {
+            // 清除所有待执行的动画
+            animationTimeouts.forEach(timeout => clearTimeout(timeout));
+            animationTimeouts = [];
+
+            // 移除所有层的显示状态
+            layers.forEach(layer => {
+                layer.classList.remove('show');
+            });
+
+            // 重置状态
+            isPlaying = false;
+            playBtn.disabled = false;
+            playBtn.textContent = '▶ 开始制作';
+        }
+
+        playBtn.addEventListener('click', playAnimation);
+        resetBtn.addEventListener('click', resetAnimation);
+
+        // 自动播放一次
+        setTimeout(playAnimation, 500);
+    </script>
+</body>
+</html>
